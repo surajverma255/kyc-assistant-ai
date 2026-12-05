@@ -19,6 +19,9 @@ Synthetic data only. The page has a built-in fake-document generator, so nobody 
 
 ![All cases](docs/screenshots/03-staff-all-cases.png)
 
+<img width="723" height="525" alt="image" src="https://github.com/user-attachments/assets/94707f38-3392-45bf-912d-3f538500c8a6" />
+
+
 **Audit trail.** Append-only. Here an analyst's attempt to approve a high-risk case is refused (four-eyes rule) and a senior analyst's approval is accepted.
 
 ![Audit trail](docs/screenshots/05-audit-trail.png)
