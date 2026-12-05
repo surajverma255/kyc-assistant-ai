@@ -258,7 +258,7 @@ def create_app(settings: ApiSettings | None = None, chat_llm_factory=None) -> Fa
 
     @app.get("/", include_in_schema=False)
     def root():
-        return RedirectResponse("/ui/")
+        return RedirectResponse("/ui/chat.html")
 
     app.mount("/ui", StaticFiles(directory=WEB_DIR, html=True), name="ui")
     return app

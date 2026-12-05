@@ -146,7 +146,7 @@ def test_no_rate_limit_outside_demo_mode(client):
 
 def test_ui_is_served_and_root_redirects_to_it(client):
     assert client.get("/ui/").status_code == 200 and "KYC Copilot" in client.get("/ui/").text
-    assert client.get("/", follow_redirects=False).headers["location"] == "/ui/"
+    assert client.get("/", follow_redirects=False).headers["location"] == "/ui/chat.html"
     assert client.get("/ui/app.js").status_code == 200
 
 
