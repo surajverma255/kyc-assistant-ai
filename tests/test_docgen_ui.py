@@ -32,3 +32,9 @@ def test_chat_page_has_a_start_over_button():
     html = (WEB / "chat.html").read_text(encoding="utf-8")
     js = (WEB / "chat.js").read_text(encoding="utf-8")
     assert 'id="restart"' in html and '#restart' in js
+
+
+def test_generator_can_hand_over_the_document_as_text():
+    js = (WEB / "docgen.js").read_text(encoding="utf-8")
+    chat = (WEB / "chat.js").read_text(encoding="utf-8")
+    assert "toText" in js and "/customer/upload-generated" in chat

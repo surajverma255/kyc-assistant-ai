@@ -117,6 +117,20 @@ async function send(text) {
   }
 }
 
+// Generated documents are already text on the page, so on a small free host they are sent as text
+// (no image recognition, no memory spike). Real photos still go through the OCR endpoint.
+async function uploadGenerated(text, label) {
+  try {
+    await api("/customer/upload-generated", { method: "POST", body: { text } });
+    addMessage("sys", `Uploaded: ${label}`);
+    await refresh();
+    await send("I've uploaded my document.");
+  } catch (e) {
+    addMessage("sys", "Upload failed: " + e.message);
+    toast(e.message);
+  }
+}
+
 async function uploadBlob(blob, label) {
   try {
     await api("/customer/upload", { method: "POST", raw: blob });
@@ -143,8 +157,8 @@ async function regenerate() {
 }
 
 function useGenerated() {
-  if (!gen.blob) return;
-  uploadBlob(gen.blob, `generated ${gen.doc.type.replace("_", " ")} (${DocGen.SCENARIOS[gen.doc.scenario].label})`);
+  if (!gen.doc) return;
+  uploadGenerated(DocGen.toText(gen.doc), `generated ${gen.doc.type.replace("_", " ")} (${DocGen.SCENARIOS[gen.doc.scenario].label})`);
 }
 
 function initGenerator() {
@@ -198,15 +212,6 @@ $("#file").addEventListener("change", (ev) => {
   ev.target.value = "";
 });
 
-$("#samples").addEventListener("click", async (ev) => {
-  const b = ev.target.closest("button[data-sample]");
-  if (!b) return;
-  try {
-    const res = await fetch(`/ui/samples/${encodeURIComponent(b.dataset.sample)}.png`);
-    if (!res.ok) throw new Error("Sample not found");
-    uploadBlob(await res.blob(), b.textContent);
-  } catch (e) { toast(e.message); }
-});
 
 $("#chips").addEventListener("click", (ev) => {
   const b = ev.target.closest("button");

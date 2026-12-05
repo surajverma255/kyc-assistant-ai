@@ -65,7 +65,7 @@ The free tier sleeps when idle and resets its disk on each restart, which suits 
 
 ## Limitations (deliberate)
 
-Demo mode lets any visitor sign in as a staff role, so **never enable `DEMO_MODE` in a real deployment**. Processing is synchronous and in-process; there is no queue. The help search is keyword-based, not a vector index. English only. Sanctions data is a small synthetic list. See the roadmap below.
+On the free demo host, the page's fake documents are sent to the server as text (they already exist as text), so they load instantly. Photos you upload yourself are read with real OCR, in a short-lived child process so a memory spike cannot take the site down. Demo mode lets any visitor sign in as a staff role, so **never enable `DEMO_MODE` in a real deployment**. Processing is synchronous and in-process; there is no queue. The help search is keyword-based, not a vector index. English only. Sanctions data is a small synthetic list. See the roadmap below.
 
 ## Roadmap
 

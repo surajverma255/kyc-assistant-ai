@@ -433,3 +433,48 @@ def test_a_model_that_keeps_garbling_tool_calls_degrades_to_a_human_not_an_error
     r = c.post("/customer/chat", json={"message": "hello"}, headers=hdr("cust-1"))
     assert r.status_code == 200 and r.json()["reply"] == SAFE_FALLBACK
     assert [h["customer_id"] for h in c.app.state.db.list_handoffs()] == ["cust-1"]
+
+
+# ------------------------------------------------------------------ generated documents (demo only)
+
+GEN_TEXT = "PASSPORT\nName: RIYA DESAI\nDate of Birth: 29-OCT-1993\nDocument No: R0063360"
+
+
+def test_generated_upload_does_not_exist_when_demo_mode_is_off(tmp_path, monkeypatch):
+    c, _ = make(tmp_path, monkeypatch)
+    r = c.post("/customer/upload-generated", json={"text": GEN_TEXT}, headers=hdr("cust-1"))
+    assert r.status_code == 404
+
+
+def test_generated_upload_stores_text_for_the_calling_customer_only(tmp_path, monkeypatch):
+    c, _ = make(tmp_path, monkeypatch, demo_mode=True)
+    assert c.post("/customer/upload-generated", json={"text": GEN_TEXT}, headers=hdr("cust-1")).status_code == 200
+    assert c.get("/customer/state", headers=hdr("cust-1")).json()["document_uploaded"] is True
+    assert c.get("/customer/state", headers=hdr("cust-2")).json()["document_uploaded"] is False
+
+
+def test_generated_upload_is_limited_and_needs_a_customer_token(tmp_path, monkeypatch):
+    c, _ = make(tmp_path, monkeypatch, demo_mode=True)
+    assert c.post("/customer/upload-generated", json={"text": "x" * 4001}, headers=hdr("c")).status_code == 422
+    assert c.post("/customer/upload-generated", json={"text": ""}, headers=hdr("c")).status_code == 422
+    assert c.post("/customer/upload-generated", json={"text": GEN_TEXT, "extra": 1}, headers=hdr("c")).status_code == 422
+    assert c.post("/customer/upload-generated", json={"text": GEN_TEXT}).status_code == 401
+    assert c.post("/customer/upload-generated", json={"text": GEN_TEXT}, headers=hdr("s", "analyst")).status_code == 403
+
+
+def test_isolated_ocr_worker_reads_a_real_image(monkeypatch):
+    """The child-process path (used on the small free host) returns the same text as in-process."""
+    pytest.importorskip("rapidocr_onnxruntime")
+    from kyc_agent import ocr
+    data = (SAMPLES / "sample_passport_clean.png").read_bytes()
+    inproc = ocr.extract_text(data)
+    monkeypatch.setenv("OCR_ISOLATE", "1")
+    assert ocr.extract_text(data) == inproc
+
+
+def test_isolated_ocr_failure_becomes_a_clean_error_not_a_crash(monkeypatch):
+    from kyc_agent import ocr
+    monkeypatch.setenv("OCR_ISOLATE", "1")
+    monkeypatch.setattr(ocr.sys, "executable", "false")   # a child that exits with an error
+    with pytest.raises(ocr.OcrUnavailable):
+        ocr.extract_text((SAMPLES / "sample_passport_clean.png").read_bytes())

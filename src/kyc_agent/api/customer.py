@@ -20,6 +20,11 @@ from kyc_agent.risk import ApplicationData
 logger = logging.getLogger(__name__)
 
 
+class GeneratedDoc(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str = Field(min_length=1, max_length=4000)
+
+
 class ChatIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     message: str = Field(min_length=1, max_length=1000)
@@ -87,6 +92,17 @@ def register_customer(app: FastAPI, settings, db, run_new_case, finding_codes, l
         # Only the extracted text is kept. It goes to the KYC workflow, never to the chat model.
         db.save_document_text(p.user_id, text)
         return {"ok": True, "message": "Document received."}
+
+    if settings.demo_mode:
+        # Demo only. The page's fake-document generator already holds the document as text, so it sends
+        # that instead of a picture: instant, and no OCR memory spike on a small free host. It goes through
+        # exactly the same workflow afterwards. The endpoint does not exist when demo mode is off.
+        @app.post("/customer/upload-generated")
+        def upload_generated(body: GeneratedDoc, p: Principal = Depends(require_roles("customer"))):
+            if not upload_per_customer.allow(p.user_id):
+                raise too_many(upload_per_customer, p.user_id, "Too many uploads. Please try again later.")
+            db.save_document_text(p.user_id, body.text)
+            return {"ok": True, "message": "Document received."}
 
     @app.get("/customer/state")
     def state(p: Principal = Depends(require_roles("customer"))):

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>KYC Assistant AI - Demo Bank</title>
-  <link rel="stylesheet" href="chat.css?v=13">
+  <link rel="stylesheet" href="chat.css?v=14">
 </head>
 <body>
   <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -44,6 +44,7 @@
       <h2>Test document generator</h2>
       <p class="hint">Nobody uploads a real ID to a demo, so make a fake one. Pick what it should test,
         then <b>drag it into the chat</b> (or press Use in chat).</p>
+      <p class="hint">On this free demo server the generated document is sent as text, so it works instantly. Your own photo (below) is read with real OCR.</p>
       <label for="gen-scn">What should it test?</label>
       <select id="gen-scn"></select>
       <label for="gen-type">Document type</label>
@@ -61,15 +62,6 @@
       <p id="gen-tests" class="hint"></p>
       <button id="gen-use" type="button" class="primary wide">Use in chat</button>
 
-      <details class="fixed">
-        <summary>Or use a fixed sample</summary>
-        <div class="samples" id="samples">
-          <button data-sample="sample_passport_clean">Clean passport</button>
-          <button data-sample="sample_passport_expired">Expired passport</button>
-          <button data-sample="sample_driving_licence">Driving licence</button>
-          <button data-sample="sample_passport_watchlist_name">Name on a test watchlist</button>
-        </div>
-      </details>
       <h3>Upload your ID</h3>
       <p class="hint">PNG or JPEG, up to 2 MB. Your photo is read on our server and only the text is kept.</p>
       <label class="filebtn">
@@ -89,7 +81,7 @@
     </aside>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="docgen.js?v=13"></script>
-  <script src="chat.js?v=13"></script>
+  <script src="docgen.js?v=14"></script>
+  <script src="chat.js?v=14"></script>
 </body>
 </html>

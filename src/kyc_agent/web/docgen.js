@@ -139,7 +139,13 @@ const DocGen = (() => {
     g.fillText("SAMPLE - SYNTHETIC DATA - NOT A REAL DOCUMENT", 30, H - 40);
   }
 
+  // The same fields as plain text, in the shape the OCR step would have produced.
+  function toText(doc) {
+    return [doc.title, ...doc.rows.map(([label, value]) => `${label}: ${value}`),
+      "SAMPLE - SYNTHETIC DATA - NOT A REAL DOCUMENT"].join("\n");
+  }
+
   const toBlob = (canvas) => new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 
-  return { SCENARIOS, generate, render, toBlob };
+  return { SCENARIOS, generate, render, toBlob, toText };
 })();

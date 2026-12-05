@@ -5,6 +5,10 @@ the client's claimed content type), pixel cap against decompression bombs, then 
 The image itself is never stored; only the extracted text is kept.
 """
 import io
+import json
+import os
+import subprocess
+import sys
 import threading
 
 MAX_BYTES = 2_000_000
@@ -99,14 +103,49 @@ def rows_from_boxes(result) -> list[str]:
     return [" ".join(i["text"] for i in sorted(row, key=lambda i: i["x"])) for row in rows]
 
 
-def extract_text(data: bytes) -> str:
-    """Image bytes -> text, one visual row per line."""
+def _recognize(img) -> list[str]:
     import numpy as np
-    img = validate_image(data)
     engine = _get_engine()
     with _run_lock:
         result, _ = engine(np.array(img))
-    lines = rows_from_boxes(result or [])
+    return rows_from_boxes(result or [])
+
+
+def _recognize_isolated(img) -> list[str]:
+    """Run the engine in a short-lived child process.
+
+    On a small host an out-of-memory kill then takes down only the child, not the web server, and
+    the memory is returned to the system after every document. The cost is a slower start.
+    """
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    with _run_lock:
+        try:
+            # The child must import this same package, wherever it is installed or checked out.
+            root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            env = {**os.environ, "PYTHONPATH": os.pathsep.join(filter(None, [root, os.environ.get("PYTHONPATH")]))}
+            done = subprocess.run([sys.executable, "-m", "kyc_agent.ocr"], input=buf.getvalue(), env=env,
+                                  capture_output=True, timeout=int(os.environ.get("OCR_TIMEOUT", "90")))
+        except subprocess.TimeoutExpired:
+            raise OcrUnavailable("OCR timed out") from None
+    if done.returncode != 0:
+        raise OcrUnavailable("OCR worker failed")
+    try:
+        return json.loads(done.stdout.decode("utf-8"))
+    except ValueError:
+        raise OcrUnavailable("OCR worker returned garbage") from None
+
+
+def extract_text(data: bytes) -> str:
+    """Image bytes -> text, one visual row per line."""
+    img = validate_image(data)
+    lines = _recognize_isolated(img) if os.environ.get("OCR_ISOLATE") == "1" else _recognize(img)
     if not lines:
         raise BadUpload("We couldn't read any text on that image. Try a clearer, well-lit photo.")
     return "\n".join(lines)
+
+
+if __name__ == "__main__":  # the isolated worker: PNG on stdin, JSON list of lines on stdout
+    from PIL import Image
+    _image = Image.open(io.BytesIO(sys.stdin.buffer.read())).convert("RGB")
+    sys.stdout.write(json.dumps(_recognize(_image)))
