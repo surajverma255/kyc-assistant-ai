@@ -100,33 +100,43 @@ const DocGen = (() => {
     return build(key, typeKey);
   }
 
-  // Layout tuned so the free OCR engine reads rows cleanly: wide gaps between words, one row per field.
+  // Layout tuned so the free OCR engine reads rows cleanly: wide gaps between words, one row per
+  // field. The card is 1000 px wide on purpose: the server limits the detector to ~1000 px (memory on a
+  // free host), so the text is drawn large enough to be read at native size, with no downscaling.
   function render(doc, canvas) {
-    const W = 1500, H = 170 + 130 * doc.rows.length;
+    const W = 1000, TOP = 104, ROW = 92, H = TOP + 30 + ROW * doc.rows.length + 54;
     canvas.width = W; canvas.height = H;
     const g = canvas.getContext("2d");
     g.textBaseline = "top";
     g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H);
-    g.fillStyle = "#1f3a8a"; g.fillRect(0, 0, W, 110);
-    g.fillStyle = "#ffffff"; g.font = "bold 44px Arial, Helvetica, sans-serif";
-    let tx = 40;                                    // title drawn word by word, like the values
+    g.fillStyle = "#dbe5ff"; g.fillRect(0, 0, W, TOP); g.fillStyle = "#1f3a8a"; g.fillRect(0, TOP - 7, W, 7);
+    g.fillStyle = "#0b1b4d"; g.font = "bold 50px Arial, Helvetica, sans-serif";
+    let tx = 30;                                    // title drawn word by word, like the values
     for (const word of doc.title.trim().split(/\s+/)) {
-      g.fillText(word, tx, 28);
-      tx += g.measureText(word).width + 26;
+      g.fillText(word, tx, 24);
+      tx += g.measureText(word).width + 22;
     }
-    let y = 140;
+    const X = 330;
+    let y = TOP + 30;
     for (const [label, value] of doc.rows) {
-      g.fillStyle = "#555555"; g.font = "36px Arial, Helvetica, sans-serif"; g.fillText(`${label}:`, 40, y);
-      g.fillStyle = "#000000"; g.font = "48px Arial, Helvetica, sans-serif";
-      let x = 520;
-      for (const word of String(value).split(" ")) {
-        g.fillText(word, x, y - 4);
-        x += g.measureText(word).width + 50;
+      g.fillStyle = "#555555"; g.font = "30px Arial, Helvetica, sans-serif"; g.fillText(`${label}:`, 30, y + 4);
+      g.fillStyle = "#000000";
+      const words = String(value).split(" ");
+      let size = 44;                                // shrink only if a long name would run off the card
+      for (; size > 30; size -= 2) {
+        g.font = `${size}px Arial, Helvetica, sans-serif`;
+        const total = words.reduce((s, w) => s + g.measureText(w).width, 0) + 34 * (words.length - 1);
+        if (X + total <= W - 24) break;
       }
-      y += 130;
+      let x = X;
+      for (const word of words) {
+        g.fillText(word, x, y);
+        x += g.measureText(word).width + 34;
+      }
+      y += ROW;
     }
-    g.fillStyle = "#b42318"; g.font = "bold 34px Arial, Helvetica, sans-serif";
-    g.fillText("SAMPLE - SYNTHETIC DATA - NOT A REAL DOCUMENT", 40, H - 56);
+    g.fillStyle = "#b42318"; g.font = "bold 24px Arial, Helvetica, sans-serif";
+    g.fillText("SAMPLE - SYNTHETIC DATA - NOT A REAL DOCUMENT", 30, H - 40);
   }
 
   const toBlob = (canvas) => new Promise((resolve) => canvas.toBlob(resolve, "image/png"));

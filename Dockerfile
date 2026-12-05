@@ -20,7 +20,8 @@ RUN uv sync --frozen --no-dev
 ENV PATH="/app/.venv/bin:$PATH" \
     APP_DB_PATH=/tmp/kyc_app.db \
     CHECKPOINT_DB_PATH=/tmp/checkpoints.db \
-    DEMO_MODE=true
+    DEMO_MODE=true \
+    MALLOC_ARENA_MAX=2
 
 RUN useradd --create-home --uid 10001 app && chown -R app /app
 USER app

@@ -10,6 +10,9 @@ import threading
 MAX_BYTES = 2_000_000
 MAX_PIXELS = 20_000_000
 MAX_SIDE = 2000
+# The text detector works on at most this many pixels on the long side. Its default upsizes small
+# images and costs ~100 MB more memory, which a 512 MB free host cannot spare.
+DET_SIDE = int(__import__('os').environ.get('OCR_DET_SIDE', '1000'))
 
 PNG = b"\x89PNG\r\n\x1a\n"
 JPEG = b"\xff\xd8\xff"
@@ -38,7 +41,7 @@ def _get_engine():
                 from rapidocr_onnxruntime import RapidOCR
             except ImportError as exc:  # pragma: no cover - depends on the environment
                 raise OcrUnavailable("OCR engine is not installed") from exc
-            _engine = RapidOCR()
+            _engine = RapidOCR(det_model_path=None, det_limit_type="max", det_limit_side_len=DET_SIDE)
         return _engine
 
 
