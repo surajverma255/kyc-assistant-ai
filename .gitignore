@@ -1,0 +1,23 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+
+# Local databases (customer and case data, even if synthetic)
+*.db
+*.db-shm
+*.db-wal
+
+.pytest_cache/
+.vscode/

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KYC Copilot (demo)</title>
+  <link rel="stylesheet" href="style.css?v=7">
+</head>
+<body>
+  <div class="banner" role="note">
+    Demo with <strong>synthetic data only</strong>. Never type real personal information here.
+  </div>
+
+  <header>
+    <div>
+      <h1>KYC Copilot</h1>
+      <p class="sub">AI-assisted customer onboarding checks with a human in the loop <a href="/ui/chat.html">Customer chat &rarr;</a></p>
+    </div>
+    <div class="who" aria-live="polite">
+      <span id="whoami">Not signed in</span>
+      <div id="personas" class="personas" aria-label="Sign in as"></div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="overview" aria-selected="true">How it works</button>
+    <button role="tab" data-tab="queue">1. Review queue</button>
+    <button role="tab" data-tab="all">All cases</button>
+    <button role="tab" data-tab="lookup">2. Case &amp; audit trail</button>
+  </nav>
+
+  <main>
+    <div id="msg" class="msg" role="status" aria-live="polite" hidden></div>
+
+    <section id="tab-overview" class="tab">
+      <div class="card">
+        <h2>The idea in one sentence</h2>
+        <p>An LLM <strong>reads and explains</strong>; plain, tested code <strong>decides</strong>;
+        and a human owns every high-risk outcome.</p>
+        <ol class="flow">
+          <li><b>Extract</b><span>LLM reads the OCR text into fields. Unknown stays null, never guessed.</span></li>
+          <li><b>Validate</b><span>Rules: expiry, age, ID format, OCR noise, injection flags.</span></li>
+          <li><b>Screen</b><span>Fuzzy sanctions match with aliases and date-of-birth checks.</span></li>
+          <li><b>Score</b><span>Transparent additive risk factors plus a mandatory-review override.</span></li>
+          <li><b>Explain</b><span>LLM writes a short summary; a guardrail checks it, else a template is used.</span></li>
+          <li><b>Route</b><span>Auto-approve, analyst review, enhanced review, compliance, or reject.</span></li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>Two-minute tour</h2>
+        <ol class="tour">
+          <li>Open the <a href="/ui/chat.html">customer chat</a>, drag a generated test document into it
+              (try <i>Declared PEP</i> or <i>Name on the test watchlist</i>), give the details and confirm the submission.</li>
+          <li>Back here, sign in as <b>Analyst</b> and open <i>All cases</i>. Your submission is listed with who handled it.
+              Open it and try to <b>approve</b> an enhanced case: the server refuses (four-eyes rule).</li>
+          <li>Sign in as <b>Senior analyst</b> and approve with a note. It goes through.</li>
+          <li>Sign in as <b>Auditor</b>, open a case in <i>Case &amp; audit trail</i>. Every step, including the refused attempt, is in an append-only log.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>What to look for</h2>
+        <ul>
+          <li>Role checks are enforced by the API, not the UI. <a href="/docs" target="_blank" rel="noopener">API docs</a>.</li>
+          <li>Identity comes from a signed token; the request body cannot claim a role.</li>
+          <li>Personal data never goes to the summary LLM, and is hidden from the intake and auditor roles.</li>
+          <li>Demo limits: a few cases per hour per visitor and a daily cap, to protect a free LLM quota.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="tab-queue" class="tab" hidden>
+      <div class="card">
+        <h2>Review queue</h2>
+        <p class="hint">Visible to analysts and senior analysts.</p>
+        <button id="refresh-queue">Refresh</button>
+        <div id="queue-list"></div>
+      </div>
+      <div id="queue-detail"></div>
+    </section>
+
+    <section id="tab-all" class="tab" hidden>
+      <div class="card">
+        <h2>All cases</h2>
+        <p class="hint">Every submission, decided automatically or by a person, newest first. Open one to see why.
+          Intake officers see only their own.</p>
+        <button id="refresh-all">Refresh</button>
+        <div id="all-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-lookup" class="tab" hidden>
+      <div class="card">
+        <h2>Look up a case</h2>
+        <label for="lookup-id">Case id</label>
+        <input id="lookup-id" placeholder="CASE-XXXXXXXXXX" autocomplete="off">
+        <button id="lookup-btn" class="primary">Load</button>
+      </div>
+      <div id="lookup-result"></div>
+    </section>
+  </main>
+
+  <footer>Built with LangGraph, LangChain, FastAPI and Groq. Synthetic data only.</footer>
+  <script src="app.js?v=7"></script>
+</body>
+</html>

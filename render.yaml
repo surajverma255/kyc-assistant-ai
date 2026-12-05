@@ -1,0 +1,14 @@
+# Render "Blueprint": New + > Blueprint > pick this repo. You only have to paste GROQ_API_KEY.
+services:
+  - type: web
+    name: kyc-assistant-ai
+    runtime: docker
+    plan: free
+    healthCheckPath: /ui/chat.html
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false            # you paste this in the Render dashboard; it is never in git
+      - key: JWT_SECRET
+        generateValue: true    # Render creates a strong random secret
+      - key: DEMO_MODE
+        value: "true"
