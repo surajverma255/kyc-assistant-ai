@@ -107,7 +107,9 @@ async function send(text) {
     const r = await api("/customer/chat", { method: "POST", body: { message: text } });
     addMessage("bot", r.reply, r.steps);
   } catch (e) {
-    addMessage("sys", e.status === 429 ? e.message : "Sorry, something went wrong. Please try again.");
+    // The server's own messages for these are customer-safe, so show them; hide anything else.
+    const safe = [400, 401, 413, 429, 503].includes(e.status);
+    addMessage("sys", safe ? e.message : "Sorry, something went wrong. Please try again.");
   } finally {
     showTyping(false);
     btn.disabled = input.disabled = false; input.focus();
@@ -121,7 +123,10 @@ async function uploadBlob(blob, label) {
     addMessage("sys", `Uploaded: ${label}`);
     await refresh();
     await send("I've uploaded my document.");
-  } catch (e) { toast(e.message); }
+  } catch (e) {
+    addMessage("sys", "Upload failed: " + e.message);   // visible in the chat, not only a short toast
+    toast(e.message);
+  }
 }
 
 // ---------------------------------------------------------------- generated documents
