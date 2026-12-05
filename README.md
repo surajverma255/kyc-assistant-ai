@@ -5,6 +5,24 @@ An AI assistant that onboards bank customers: it reads an uploaded ID with OCR, 
 **Live demo:** https://YOUR-SERVICE.onrender.com/ui/chat.html (free host: the first load after idle takes about a minute)
 Synthetic data only. The page has a built-in fake-document generator, so nobody needs to upload a real ID.
 
+## Screenshots
+
+**Customer chat.** The assistant reads the ID, collects the missing details and asks for confirmation before submitting. The right-hand panel generates fake test documents to drag in.
+
+![Customer chat](docs/screenshots/01-customer-chat.png)
+
+**Test document generator.** Pick what the document should test (expired, under 18, missing fields, name on a test watchlist, and more), generate a fresh fake customer, and drag it into the chat. No real ID is ever needed.
+
+<img src="docs/screenshots/02-test-document-generator.png" alt="Test document generator" width="420">
+
+**All cases (staff view).** Every submission, whether it was decided automatically or by a person.
+
+![All cases](docs/screenshots/03-staff-all-cases.png)
+
+**Audit trail.** Append-only. Here an analyst's attempt to approve a high-risk case is refused (four-eyes rule) and a senior analyst's approval is accepted.
+
+![Audit trail](docs/screenshots/05-audit-trail.png)
+
 ## What it does
 
 | Customer side (chat) | Staff side (`/ui/`) |
