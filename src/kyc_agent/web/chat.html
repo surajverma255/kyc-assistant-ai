@@ -4,14 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>KYC Assistant AI - Demo Bank</title>
-  <link rel="stylesheet" href="chat.css?v=15">
+  <link rel="stylesheet" href="chat.css?v=16">
 </head>
 <body>
+  <header class="top">
+    <a class="bank" href="chat.html" aria-label="Demo Bank home">
+      <svg class="bank-logo" viewBox="0 0 40 40" width="38" height="38" aria-hidden="true" focusable="false">
+        <rect width="40" height="40" rx="9" fill="#0B6B67"/>
+        <path d="M20 8 8.5 14.2v2.1h23v-2.1z" fill="#fff"/>
+        <rect x="11.5" y="18.5" width="3.2" height="10" fill="#fff"/>
+        <rect x="18.4" y="18.5" width="3.2" height="10" fill="#fff"/>
+        <rect x="25.3" y="18.5" width="3.2" height="10" fill="#fff"/>
+        <rect x="8.5" y="30.2" width="23" height="2.6" rx="1" fill="#fff"/>
+      </svg>
+      <span class="bank-name">Demo Bank<small>Digital account opening</small></span>
+    </a>
+    <div class="top-right">
+      <span class="top-note">Portfolio demo · synthetic data only</span>
+      <a class="staff-link" href="/ui/">Staff view &rarr;</a>
+    </div>
+  </header>
   <div class="shell">
     <aside class="side" aria-label="Application summary">
       <div>
         <div class="brand">KYC Assistant AI</div>
-        <div class="sub">Demo Bank · Account opening</div>
+        <div class="sub">AI-assisted KYC for banks</div>
       </div>
       <p class="side-copy">An AI reads your ID. Fixed rules check it. A person reviews anything risky.</p>
 
@@ -87,7 +104,7 @@
     </div>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="docgen.js?v=15"></script>
-  <script src="chat.js?v=15"></script>
+  <script src="docgen.js?v=16"></script>
+  <script src="chat.js?v=16"></script>
 </body>
 </html>
