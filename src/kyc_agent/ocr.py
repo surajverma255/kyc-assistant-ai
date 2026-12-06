@@ -128,6 +128,9 @@ def _recognize_isolated(img) -> list[str]:
                                   capture_output=True, timeout=int(os.environ.get("OCR_TIMEOUT", "90")))
         except subprocess.TimeoutExpired:
             raise OcrUnavailable("OCR timed out") from None
+        except OSError:
+            # The worker could not even be started (missing interpreter, no memory to fork).
+            raise OcrUnavailable("OCR worker could not start") from None
     if done.returncode != 0:
         raise OcrUnavailable("OCR worker failed")
     try:

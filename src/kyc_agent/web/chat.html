@@ -4,72 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>KYC Assistant AI - Demo Bank</title>
-  <link rel="stylesheet" href="chat.css?v=14">
+  <link rel="stylesheet" href="chat.css?v=15">
 </head>
 <body>
-  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="gridfx" aria-hidden="true"></div>
-  <div class="banner" role="note">
-    Portfolio demo with <strong>synthetic data only</strong>. Never upload a real ID or type real personal details.
-    <a href="/ui/">Staff view</a>
-  </div>
-  <header>
-    <div class="logo" aria-hidden="true"><span class="orb"></span></div>
-    <div>
-      <div class="eyebrow">Demo Bank</div>
-      <div class="brand">KYC Assistant <span class="ai-tag">AI</span></div>
-      <div class="sub">Automated identity verification with a human in the loop.</div>
-      <ul class="tags" aria-label="How it works">
-        <li>Automated KYC</li><li>Human-in-the-loop</li><li>No tipping-off</li><li>Audit-ready</li>
-      </ul>
-    </div>
-    <div class="live" aria-label="Assistant status"><span class="pulse"></span>Assistant online</div>
-  </header>
-
-  <main>
-    <section class="chat" aria-label="Chat with the account-opening assistant">
-      <div class="chathead"><span class="orb small" aria-hidden="true"></span>
-        <div><b>KYC Assistant AI</b><small>Reads your ID and checks it with fixed rules. A person reviews anything risky.</small></div></div>
-      <div id="log" class="log" aria-live="polite"></div>
-      <div id="chips" class="chips"></div>
-      <form id="form" class="composer" autocomplete="off">
-        <label class="visually-hidden" for="input">Message</label>
-        <input id="input" maxlength="1000" placeholder="Type your message..." required>
-        <button id="send" type="submit" class="primary">Send</button>
-      </form>
-    </section>
-
-    <aside class="panel" aria-label="Your progress">
-      <button id="restart" type="button" class="wide" title="Sign in as a brand-new demo customer with an empty chat">&#10227; Start over as a new customer</button>
-      <h2>Test document generator</h2>
-      <p class="hint">Nobody uploads a real ID to a demo, so make a fake one. Pick what it should test,
-        then <b>drag it into the chat</b> (or press Use in chat).</p>
-      <p class="hint">On this free demo server the generated document is sent as text, so it works instantly. Your own photo (below) is read with real OCR.</p>
-      <label for="gen-scn">What should it test?</label>
-      <select id="gen-scn"></select>
-      <label for="gen-type">Document type</label>
-      <select id="gen-type">
-        <option value="any">Any (random)</option>
-        <option value="passport">Passport</option>
-        <option value="driving_licence">Driving licence</option>
-        <option value="national_id">National ID card</option>
-      </select>
-      <button id="gen-new" type="button" class="wide">&#8635; Generate a new document</button>
-      <div id="gen-drag" class="docdrag" draggable="true" title="Drag me into the chat">
-        <canvas id="gen-canvas" aria-label="Generated fake document"></canvas>
-        <span class="scan" aria-hidden="true"></span>
+  <div class="shell">
+    <aside class="side" aria-label="Application summary">
+      <div>
+        <div class="brand">KYC Assistant AI</div>
+        <div class="sub">Demo Bank · Account opening</div>
       </div>
-      <p id="gen-tests" class="hint"></p>
-      <button id="gen-use" type="button" class="primary wide">Use in chat</button>
+      <p class="side-copy">An AI reads your ID. Fixed rules check it. A person reviews anything risky.</p>
 
-      <h3>Upload your ID</h3>
-      <p class="hint">PNG or JPEG, up to 2 MB. Your photo is read on our server and only the text is kept.</p>
-      <label class="filebtn">
-        Choose a file
-        <input id="file" type="file" accept="image/png,image/jpeg">
-      </label>
-
-      <h2>Your progress</h2>
+      <div class="side-label">Your application</div>
       <ol class="steps">
         <li id="st-doc"><span class="dot"></span>Document uploaded</li>
         <li id="st-info"><span class="dot"></span>Details provided <small id="missing"></small></li>
@@ -77,11 +23,71 @@
       </ol>
       <div id="status" class="status" hidden></div>
 
-      <p class="hint">After submitting, open the <a href="/ui/">staff view</a> to see what the team sees.</p>
+      <ul class="tags" aria-label="How it works">
+        <li>Automated KYC</li><li>Human in the loop</li><li>No tipping-off</li><li>Audit-ready</li>
+      </ul>
+      <div class="side-foot">
+        Synthetic data only. Never upload a real ID or type real personal details.
+        <a href="/ui/">Staff view</a>
+      </div>
     </aside>
-  </main>
+
+    <div class="content">
+      <div class="topbar">
+        <h1>Open an account</h1>
+        <div class="live" aria-label="Assistant status"><span class="pulse"></span>Assistant online</div>
+      </div>
+
+      <main>
+        <section class="chat" aria-label="Chat with the account-opening assistant">
+          <div class="chathead"><span class="orb small" aria-hidden="true"></span>
+            <div><b>KYC Assistant AI</b><small>Reads your ID and checks it with fixed rules.</small></div></div>
+          <div id="log" class="log" aria-live="polite"></div>
+          <div id="chips" class="chips"></div>
+          <form id="form" class="composer" autocomplete="off">
+            <label class="visually-hidden" for="input">Message</label>
+            <input id="input" maxlength="1000" placeholder="Type your message..." required>
+            <button id="send" type="submit" class="primary">Send</button>
+          </form>
+        </section>
+
+        <aside class="panel" aria-label="Test tools">
+          <button id="restart" type="button" class="wide" title="Sign in as a brand-new demo customer with an empty chat">&#10227; Start over as a new customer</button>
+          <h2>Test document generator</h2>
+          <p class="hint">Nobody uploads a real ID to a demo, so make a fake one. Pick what it should test,
+            then <b>drag it into the chat</b> (or press Use in chat).</p>
+          <p class="hint">On this free demo server the generated document is sent as text, so it works instantly. Your own photo (below) is read with real OCR.</p>
+          <label for="gen-scn">What should it test?</label>
+          <select id="gen-scn"></select>
+          <label for="gen-type">Document type</label>
+          <select id="gen-type">
+            <option value="any">Any (random)</option>
+            <option value="passport">Passport</option>
+            <option value="driving_licence">Driving licence</option>
+            <option value="national_id">National ID card</option>
+          </select>
+          <button id="gen-new" type="button" class="wide">&#8635; Generate a new document</button>
+          <div id="gen-drag" class="docdrag" draggable="true" title="Drag me into the chat">
+            <canvas id="gen-canvas" aria-label="Generated fake document"></canvas>
+            <span class="scan" aria-hidden="true"></span>
+          </div>
+          <p id="gen-tests" class="hint"></p>
+          <button id="gen-use" type="button" class="primary wide">Use in chat</button>
+
+          <h3>Upload your ID</h3>
+          <p class="hint">PNG or JPEG, up to 2 MB. Your photo is read on our server and only the text is kept.</p>
+          <label class="filebtn">
+            Choose a file
+            <input id="file" type="file" accept="image/png,image/jpeg">
+          </label>
+
+          <p class="hint">After submitting, open the <a href="/ui/">staff view</a> to see what the team sees.</p>
+        </aside>
+      </main>
+    </div>
+  </div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="docgen.js?v=14"></script>
-  <script src="chat.js?v=14"></script>
+  <script src="docgen.js?v=15"></script>
+  <script src="chat.js?v=15"></script>
 </body>
 </html>

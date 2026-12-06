@@ -475,6 +475,6 @@ def test_isolated_ocr_worker_reads_a_real_image(monkeypatch):
 def test_isolated_ocr_failure_becomes_a_clean_error_not_a_crash(monkeypatch):
     from kyc_agent import ocr
     monkeypatch.setenv("OCR_ISOLATE", "1")
-    monkeypatch.setattr(ocr.sys, "executable", "false")   # a child that exits with an error
+    monkeypatch.setattr(ocr.sys, "executable", "kyc-no-such-interpreter")   # a child that exits with an error
     with pytest.raises(ocr.OcrUnavailable):
         ocr.extract_text((SAMPLES / "sample_passport_clean.png").read_bytes())
